@@ -56,6 +56,7 @@ def test_get_half_lse_backward_matches_reference():
     torch.testing.assert_close(lse_actual.grad, lse_expected.grad, rtol=0, atol=0)
 
 
+@pytest.mark.skipif(not hasattr(torch.jit, 'script'), reason='TorchScript frontend is unavailable')
 def test_get_half_lse_is_scripted():
     assert isinstance(get_half_lse, torch.jit.ScriptFunction)
 

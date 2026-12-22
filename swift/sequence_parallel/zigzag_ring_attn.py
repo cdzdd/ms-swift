@@ -38,7 +38,6 @@ def get_half_index(cu_seqlens, *, front: bool):
     return index
 
 
-@torch.jit.script
 def get_half_lse(lse, cu_seqlens, *, front: bool):
     """Get half of the lse
 
@@ -81,6 +80,11 @@ def get_half_lse(lse, cu_seqlens, *, front: bool):
             start += (end - start) // 2
         new_lse[:, new_start:new_end] = lse[:, start:end]
     return new_lse
+
+
+# Recent PyTorch builds no longer expose the TorchScript frontend.
+if hasattr(torch.jit, 'script'):
+    get_half_lse = torch.jit.script(get_half_lse)
 
 
 def update_out_and_lse(out, lse, block_out, block_lse):
