@@ -33,7 +33,8 @@ The `register_template` function registers a dialogue template in `TEMPLATE_MAPP
 - template_cls: Defaults to `Template`. Customization is generally required when defining templates for multimodal models, particularly in customizing the `_encode`, `_post_encode`, and `_data_collator` functions.
 - system_prefix: Defaults to None. The prefix for dialogue templates with a system. We use`{{SYSTEM}}`as a placeholder for the system. For example, the system_prefix for qwen is`['<|im_start|>system\n{{SYSTEM}}<|im_end|>\n']`.
   - Note: If the system is empty and `prefix` can be replaced by `system_prefix`, you can write `prefix` as a prefix including the system without setting `system_prefix`.
-  - If the prefix does not include `{{SYSTEM}}` and system_prefix is not set, the template does not support the system.
+  - A template such as `mistral_nemo` can instead place `{{SYSTEM}}` in a separate element of `prompt`. Only the last turn uses this element. If there is no system message or default, the element and its separators are omitted. If an element also contains `{{QUERY}}`, only the system placeholder is removed.
+  - If neither `prefix` nor `prompt` includes `{{SYSTEM}}` and system_prefix is not set, the template does not support the system.
 - default_system: Defaults to None. The default system used when `--system` is not provided. For example, the default_system for qwen is `'You are a helpful assistant.'`.
 - stop_words: Defaults to`[]`. Additional stop words besides eos_token and`suffix[-1]`. For example, the stop_words for qwen is`['<|endoftext|>']`
   - Note: During inference, the output response will be filtered by eos_token and `suffix[-1]`, but additional stop_words will be retained.

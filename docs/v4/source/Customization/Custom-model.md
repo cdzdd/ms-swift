@@ -32,7 +32,8 @@ register_template会在`TEMPLATE_MAPPING`中注册对话模板，调用函数`re
 - template_cls: 默认为`Template`。通常在定义多模态模型的template时需要进行自定义，自定义`_encode`、`_post_encode`、`_data_collator`函数。
 - system_prefix: 默认为None。含system的对话模板前缀。我们使用`{{SYSTEM}}`作为system的填充符。例如qwen的system_prefix为`['<|im_start|>system\n{{SYSTEM}}<|im_end|>\n']`。
   - 注意：若system为空时，`prefix`可以被`system_prefix`替代，则可以将`prefix`写为含system的前缀，而无需设置`system_prefix`。
-  - 若prefix不含`{{SYSTEM}}`且未设置system_prefix，则该template不支持system。
+  - `mistral_nemo` 等模板也可以将 `{{SYSTEM}}` 放在 `prompt` 的独立元素中。仅最后一轮使用该元素。没有系统消息且未配置默认值时，模板会省略该元素及其中的分隔符。若该元素还包含 `{{QUERY}}`，则仅移除系统占位符。
+  - 若 `prefix` 和 `prompt` 均不含 `{{SYSTEM}}` 且未设置 system_prefix，则该模板不支持 system。
 - default_system: 默认为None。不传入`--system`时使用的默认system。例如qwen的default_system为`'You are a helpful assistant.'`。
 - stop_words: 默认为`[]`。除了eos_token和`suffix[-1]`的额外停止符。例如qwen的stop_words为`['<|endoftext|>']`。
   - 注意：推理时，输出的response将会过滤eos_token和`suffix[-1]`，但是会保留额外的stop_words。

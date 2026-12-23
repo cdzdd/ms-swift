@@ -96,7 +96,8 @@ class TemplateMeta:
         self.is_post_system = self._has_system(self.prompt)  # mistral_nemo
         if self.is_post_system:
             self.system_prompt = self.prompt
-            self.prompt = [context for context in self.prompt if '{{SYSTEM}}' not in context]
+            # Omit system-only elements with their separators, but never discard a shared query.
+            self.prompt = self._replace_system([p for p in self.prompt if '{{SYSTEM}}' not in p or '{{QUERY}}' in p])
 
         if self.system_prefix is None and not self.is_post_system:
             self.support_system = False

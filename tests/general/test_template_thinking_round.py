@@ -410,6 +410,39 @@ class TestThinkingRegressions(unittest.TestCase):
                 expected_labels.extend(ids if supervised else [-100] * len(ids))
             self.assertEqual(encoded['labels'], expected_labels)
 
+    def test_post_system_prompt_without_a_system_message(self):
+        processor = self._byte_processor()
+        turns = [('Hi', 'Hello'), ('Quote {{SYSTEM}}', 'Ciao')]
+        for mode, count, system in itertools.product(('train', 'transformers'), (1, 2), (None, 'Be brief.')):
+            with self.subTest(mode=mode, count=count, system=system):
+                template = get_template(processor, template_type='mistral_nemo')
+                template.set_mode(mode)
+                messages = [] if system is None else [{'role': 'system', 'content': system}]
+                fragments = [('<s>', False)]
+                for index, (user, reply) in enumerate(turns[:count]):
+                    last = index == count - 1
+                    messages.append({'role': 'user', 'content': user})
+                    instruction = f'{system}\n\n' if last and system else ''
+                    fragments.append((f'[INST] {instruction}{user}[/INST]', False))
+                    if mode == 'train' or not last:
+                        messages.append({'role': 'assistant', 'content': reply})
+                        fragments.append((f'{reply}</s>', True))
+                encoded = template.encode({'messages': messages})
+                self._assert_fragments(processor.tokenizer, encoded, fragments, training=mode == 'train')
+
+    def test_post_system_keeps_a_query_in_the_same_element(self):
+        processor = self._byte_processor()
+        meta = TemplateMeta(
+            template_type='_post_system_with_query',
+            prefix=[],
+            prompt=['[INST]{{SYSTEM}}{{QUERY}}[/INST]'],
+            chat_sep=['</s>'],
+            suffix=['</s>'])
+        template = Template(processor, template_meta=meta)
+        template.set_mode('transformers')
+        encoded = template.encode({'messages': [{'role': 'user', 'content': 'Hi'}]})
+        self._assert_fragments(processor.tokenizer, encoded, [('[INST]Hi[/INST]', False)], training=False)
+
     def test_registered_constructor_requires_processor(self):
         processor = self._byte_processor()
         processor.model_meta.is_multimodal = True
